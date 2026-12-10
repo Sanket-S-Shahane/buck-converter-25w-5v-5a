@@ -1,0 +1,23 @@
+(version 1)
+# Rules later in this file take precedence over earlier ones.
+
+# HV input nets (6-60 V + transients) and the switch-node group vs everything else: 0.4 mm
+# (IPC-2221B B2 external uncoated 31-150 V = 0.6 mm, B4 coated = 0.13 mm; solder-masked board -> 0.4 mm chosen)
+(rule "HV clearance"
+  (constraint clearance (min 0.4mm))
+  (condition "(A.NetClass == 'HV' || A.NetClass == 'SWN') && A.Net != B.Net"))
+
+# Inside the switch-node group (SW/BST/HO/HO_G/SNB/ILIM) the potential difference is <= VCC (7.5 V)
+(rule "SWN group"
+  (constraint clearance (min 0.2mm))
+  (condition "A.NetClass == 'SWN' && B.NetClass == 'SWN'"))
+
+# SO-8FL / TDSON pins are 1.27 mm pitch inside the package
+(rule "FET pins"
+  (constraint clearance (min 0.2mm))
+  (condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Parent == B.Parent"))
+
+# Fine-pitch QFN (0.5 mm pitch) and its fan-out: the package sets the clearance
+(rule "U1 fine pitch"
+  (constraint clearance (min 0.15mm))
+  (condition "A.intersectsCourtyard('U1')"))

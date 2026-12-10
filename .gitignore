@@ -1,0 +1,12 @@
+# KiCad local/user state and backups
+*.kicad_prl
+*-backups/
+*.lck
+fp-info-cache
+_autosave-*
+*.bak
+# Stale reports written by KiCad in the project folder (current ones are in fab/)
+hardware/*.rpt
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,2 @@
+# Store every file byte-for-byte: Gerber, drill, STEP and KiCad files must not get line-ending conversion
+* -text

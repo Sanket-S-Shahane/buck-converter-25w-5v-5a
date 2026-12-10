@@ -1,0 +1,117 @@
+==============================================================================
+ LM5146-Q1 25 W BUCK  6-60 V -> 5 V / 5 A   design calculations
+==============================================================================
+
+[1] Switching frequency
+  RRT = 10^4/FSW[kHz] -> 28.70 k (E96)  => FSW = 348.4 kHz
+  Reason: <=400 kHz keeps tON at 60 V (239 ns) >> tON(min) 60 ns and
+  switching loss low at 60 V; fundamental stays below the AM band (530 kHz).
+  D @60V = 0.083  tON = 239 ns (min 60 ns) OK
+
+[2] Inductor
+  L for 30..40 % ripple at 24 V : 5.68 .. 7.57 uH
+  VIN=  6.0 V  dIL = 0.352 A ( 7.0 %)  IL_pk = 5.18 A
+  VIN= 12.0 V  dIL = 1.231 A (24.6 %)  IL_pk = 5.62 A
+  VIN= 24.0 V  dIL = 1.671 A (33.4 %)  IL_pk = 5.84 A
+  VIN= 48.0 V  dIL = 1.890 A (37.8 %)  IL_pk = 5.95 A
+  VIN= 60.0 V  dIL = 1.934 A (38.7 %)  IL_pk = 5.97 A
+  Chosen: Coilcraft XAL1010-682MED 6.8 uH, DCR 8.1/8.9 mOhm, Isat 14 A, Irms 14 A (40C rise)
+  Derating: Isat/IL_pk = 2.35 (>= 1.3 required)  OK
+  IL_rms(max) = 5.03 A ; P_DCR = 0.29 W (hot DCR)
+
+[3] Output capacitors
+  Cout(min) for ripple (half budget to C) = 27.8 uF
+  Chosen: 8 x 22 uF 25 V X7R 1210 (AEC-Q200) -> effective ~141 uF at 5 V
+  Rating 25 V >= 1.5 x 5 V = 7.5 V ; 25 V part keeps ~80 % C at 5 V bias (10 V parts keep ~45-55 %)
+  Output ripple @60 V = 5.7 mVpp (spec <= 50 mVpp)  OK
+  Cout RMS ripple current = 0.56 A total (0.070 A each)
+
+[4] Input capacitors (converter side, after pi-filter)
+  VIN=  6.0 V  Cin_eff= 43.5 uF  dVin(conv side)=  45.8 mVpp  Icin_rms=1.86 A
+  VIN= 10.0 V  Cin_eff= 41.1 uF  dVin(conv side)=  87.2 mVpp  Icin_rms=2.50 A
+  VIN= 12.0 V  Cin_eff= 39.9 uF  dVin(conv side)=  87.3 mVpp  Icin_rms=2.47 A
+  VIN= 24.0 V  Cin_eff= 32.9 uF  dVin(conv side)=  71.9 mVpp  Icin_rms=2.03 A
+  VIN= 48.0 V  Cin_eff= 18.8 uF  dVin(conv side)=  71.2 mVpp  Icin_rms=1.53 A
+  VIN= 60.0 V  Cin_eff= 16.4 uF  dVin(conv side)=  66.6 mVpp  Icin_rms=1.38 A
+  Chosen: 10 x 4.7 uF 100 V X7S 1210 (100 V >= 1.5 x 60 V = 90 V)
+  + 100 uF / 100 V aluminium electrolytic (damping, Middlebrook) + 0.1 uF 100 V 0603 HF decoupling
+
+[5] Input pi-filter (EMI + input-ripple)
+  LIN = 2.2 uH (Coilcraft XAL5030-222MEC, 14.5 mOhm, Isat 9.2 A, Irms 7.2 A)
+  CF = 2 x 4.7 uF 100 V -> 6.6 uF eff @24 V ; fres = 41.8 kHz
+  Attenuation at FSW = 36.8 dB ; ripple at input terminals @24 V = 1.04 mVpp
+  Worst case (D=0.5, VIN=10 V): conv side 87 mVpp, terminals 1.0 mVpp (spec <= 100) OK
+  Converter |Zin| @6 V = 1.27 Ohm ; damping target RD = sqrt(LIN/CIN) = 0.225 Ohm, CD >= 4*CIN = 174 uF
+  CD = 100 uF, ESR 0.10 Ohm: peak |Zout_filter| = 0.285 Ohm @ 9.4 kHz  (< |Zin|/3 = 0.42 Ohm: OK)
+  CD = 100 uF, ESR 0.25 Ohm: peak |Zout_filter| = 0.270 Ohm @ 13.4 kHz  (< |Zin|/3 = 0.42 Ohm: OK)
+  CD = 100 uF, ESR 0.50 Ohm: peak |Zout_filter| = 0.445 Ohm @ 15.7 kHz  (< |Zin|/3 = 0.42 Ohm: CHECK)
+
+[6] MOSFETs (100 V, AEC-Q101, 5x6 SO-8FL wettable flank)
+  VIN=   6 V  Q1 cond 0.75 W + sw 0.08 W | Q2 cond 0.08 W + DT 0.04 W | gate-drive (LDO) 0.07 W
+  VIN=  24 V  Q1 cond 0.19 W + sw 0.31 W | Q2 cond 0.39 W + DT 0.04 W | gate-drive (LDO) 0.27 W
+  VIN=  60 V  Q1 cond 0.08 W + sw 0.77 W | Q2 cond 0.45 W + DT 0.04 W | gate-drive (LDO) 0.67 W
+  Q1 high-side: onsemi NVMFS6B25NLWFT1G (100 V, 24 mOhm, Qg 12 nC, low Qgd -> low switching loss)
+  Q2 low-side : onsemi NVMFS6B14NLWFT1G (100 V, 13 mOhm max, conducts (1-D) ~ 80-92 % of the time)
+  Vds rating 100 V vs 60 V max operating / ~90-97 V TVS clamp; LM5146-Q1 VIN/SW abs max 100 V
+
+[7] Low-line (cold-crank) headroom @ VIN=6 V
+  Input current 4.73 A ; input-path drop 190 mV
+  Required controller VIN at Dmax=90 % (400 kHz min spec) = 5.81 V -> needs source >= 6.00 V  OK (<6 V)
+
+[8] EN/UVLO divider (10 uA hysteresis current)
+  RUV1 = 49.9 k (1206, 200 V), RUV2 = 13.3 k -> VIN(on) = 5.70 V, VIN(off) = 5.20 V
+  EN pin at 100 V transient = 21.0 V (abs max 100 V) OK
+
+[9] Soft-start
+  CSS[nF] = 12.5 * tSS[ms] -> 62.5 nF -> 68 nF : tSS = 5.44 ms
+  Inrush into Cout = 0.13 A
+
+[10] Feedback divider and DC accuracy
+  RFB1 = 10.5 k, RFB2 = 2.00 k, RINJ (loop-injection) = 10 Ohm -> VOUT = 5.0040 V
+  1 %   resistors: worst-case 2.68 %  RSS 1.55 %  (+setpoint 0.08 %)
+  0.1 % resistors: worst-case 1.17 %  RSS 1.01 %  (+setpoint 0.08 %)
+  -> 1 % resistors meet +/-2 % statistically (RSS) but NOT worst-case (Vref alone is +/-1 %).
+     BOM uses 0.1 % / 25 ppm for RFB1/RFB2 (negligible cost) so worst-case is +/-1.2 %.
+
+[11] Valley current limit (RDS(on) sensing on Q2)
+  RILIM for >= 6 A minimum limit = (6 A - dIL/2)*RDS(on)max/IRDSON(min) = 421 Ohm -> 422 Ohm
+  Iout limit: min 6.0 A / nom 8.9 A / max 12.3 A (ILIM TC tracks RDS(on) TC)
+  Peak IL at max limit = 13.2 A <= Isat 14 A (30 % roll-off spec) ; hiccup mode handles hard shorts
+  CILIM = 6 ns / RILIM = 14.2 pF -> 15 pF C0G
+
+[12] Type-III voltage-mode compensation (datasheet Table 9-4)
+  f0 = 5.14 kHz ; fc target = 35 kHz ; Kmid = fc/(f0*kFF) = 0.454 -> RC1 = 4.75 k
+  CC1 = 13.0 nF -> 12 nF ; CC3 = 2.95 nF -> 2.7 nF ; CC2 = 192 pF -> 180 pF
+  RC2 = 1/(wp2*CC3) = 338 Ohm -> 330 Ohm
+  Loop simulation (small-signal VM model incl. feed-forward, RDS/DCR damping):
+   VIN=   6 V Iout=5.0 A : fc =  33.1 kHz  PM =  59.4 deg  GM = 21.6 dB
+   VIN=   6 V Iout=0.5 A : fc =  33.1 kHz  PM =  57.6 deg  GM = 21.6 dB
+   VIN=  12 V Iout=5.0 A : fc =  33.1 kHz  PM =  59.2 deg  GM = 21.6 dB
+   VIN=  12 V Iout=0.5 A : fc =  33.1 kHz  PM =  57.4 deg  GM = 21.6 dB
+   VIN=  24 V Iout=5.0 A : fc =  33.1 kHz  PM =  59.1 deg  GM = 21.6 dB
+   VIN=  24 V Iout=0.5 A : fc =  33.1 kHz  PM =  57.3 deg  GM = 21.6 dB
+   VIN=  48 V Iout=5.0 A : fc =  33.1 kHz  PM =  59.0 deg  GM = 21.6 dB
+   VIN=  48 V Iout=0.5 A : fc =  33.1 kHz  PM =  57.2 deg  GM = 21.6 dB
+   VIN=  60 V Iout=5.0 A : fc =  33.1 kHz  PM =  59.0 deg  GM = 21.6 dB
+   VIN=  60 V Iout=0.5 A : fc =  33.1 kHz  PM =  57.2 deg  GM = 21.6 dB
+  Kff feed-forward keeps fc constant over VIN. Verify on the bench with the RINJ injection point (TP6/TP3).
+
+[13] Load transient estimate (fc = 35 kHz)
+  2.5 A step: dV ~ dI/(2*pi*fc*Cout) = 81 mV (1.6 %)
+  5.0 A step: dV ~ dI/(2*pi*fc*Cout) = 161 mV (3.2 %)
+
+[14] Input protection
+  Fuse 8 A time-lag 5x20 (Iin max 4.73 A at 6 V -> 59 % loading)
+  TVS TPSMD60CA-E (AEC-Q101) bidirectional 3000 W: VRWM 60 V (no conduction at 60 V), VBR 66.7 V min, Vc 96.8 V @ 31 A
+     (industrial alternative SMCJ60CA, 1500 W: same VBR/Vc at 15.5 A)
+     Bidirectional so a reversed battery does not forward-bias the TVS and blow the fuse.
+     ISO 7637-2 pulse 2a (24 V sys, +112 V/2 Ohm): Ipk ~ (112-90)/2 = 11 A -> Vc < 95 V < 100 V rating
+  Reverse polarity: low-side N-MOSFET (NVMFS6B14NLWFT1G) in return path, Vgs clamped 12 V zener,
+     47 k gate resistor (49 mW at 60 V). Loss at 6 V: 0.38 W; withstands -60 V reverse.
+
+[15] Loss budget / efficiency estimate
+  VIN=   6 V : losses ~ 2.31 W  -> efficiency ~ 91.5 %
+  VIN=  12 V : losses ~ 1.67 W  -> efficiency ~ 93.7 %
+  VIN=  24 V : losses ~ 1.74 W  -> efficiency ~ 93.5 %
+  VIN=  48 V : losses ~ 2.30 W  -> efficiency ~ 91.6 %
+  VIN=  60 V : losses ~ 2.62 W  -> efficiency ~ 90.5 %

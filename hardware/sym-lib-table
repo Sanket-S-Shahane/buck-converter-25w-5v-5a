@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "buck25w")(type "KiCad")(uri "${KIPRJMOD}/buck25w.kicad_sym")(options "")(descr "25W buck custom symbols"))
+)
