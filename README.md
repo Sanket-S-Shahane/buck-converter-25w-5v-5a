@@ -27,7 +27,8 @@ Automotive / industrial synchronous buck converter built around the TI **LM5146-
 | [hardware/](hardware) | KiCad project: schematic, PCB, design rules, symbol library |
 | [hardware/scripts/](hardware/scripts) | Python generators; `design_data.py` is the single source of truth |
 | [fab/](fab) | Gerbers + drill (zip), pick-and-place, IPC-2581, BOM CSV, schematic PDF, STEP, renders, DRC/ERC reports |
-| [PROMPTS.md](PROMPTS.md) | The prompts used to create this design |
+| [PROMPTS.md](PROMPTS.md) | The prompt used to create this design |
+| [SETUP.md](SETUP.md) | Tools used (Claude Code + KiCad + Python), how to set them up, and how to push to GitHub |
 
 ## Ordering
 
